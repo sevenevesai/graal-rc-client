@@ -1,8 +1,9 @@
 # Security
 
 Graal RC holds server administration credentials, so please report vulnerabilities privately: use
-**Report a vulnerability** on the repository's Security tab. Say what an attacker can do, and how
-to reproduce it. Do not include real passwords, tokens or account names.
+[**Report a vulnerability**](https://github.com/sevenevesai/graal-rc-client/security/advisories/new)
+on the repository's Security tab. Say what an attacker can do, and how to reproduce it. Do not
+include real passwords, tokens or account names.
 
 Fixes go into the latest release only.
 
