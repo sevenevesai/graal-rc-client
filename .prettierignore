@@ -1,0 +1,6 @@
+dist
+dist-electron
+release
+coverage
+build
+package-lock.json

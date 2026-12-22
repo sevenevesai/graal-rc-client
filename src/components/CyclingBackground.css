@@ -1,0 +1,19 @@
+.cycling-bg-container {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+}
+
+.cycling-bg-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.cycling-bg-dusk {
+  animation-name: duskCycle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}

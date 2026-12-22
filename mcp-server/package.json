@@ -1,0 +1,29 @@
+{
+  "name": "graal-rc-mcp-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MCP server that lets AI coding tools use the Graal RC app",
+  "main": "index.js",
+  "type": "commonjs",
+  "bin": {
+    "graal-rc-mcp": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^5.11.0"
+  },
+  "pkg": {
+    "targets": [
+      "node20-win-x64"
+    ]
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

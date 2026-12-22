@@ -1,0 +1,37 @@
+/**
+ * GS2 IntelliSense - Keywords
+ * Reserved keywords in GS2
+ */
+export const KEYWORDS: string[] = [
+  'if',
+  'else',
+  'elseif',
+  'for',
+  'while',
+  'do',
+  'switch',
+  'case',
+  'default',
+  'break',
+  'continue',
+  'return',
+  'function',
+  'public',
+  'private',
+  'const',
+  'var',
+  'temp',
+  'new',
+  'with',
+  'in',
+  'enum',
+  'class',
+  'extends',
+  'true',
+  'false',
+  'null',
+  'NULL',
+  'join',
+  'static',
+  'protected',
+];

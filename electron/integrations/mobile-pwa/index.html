@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"
+    />
+    <meta name="theme-color" content="#1e1e1e" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Graal RC" />
+    <title>Graal RC</title>
+    <link
+      rel="apple-touch-icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231e1e1e'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='%234aa3ff' font-family='sans-serif'%3EG%3C/text%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #1e1e1e;
+        --bg2: #252526;
+        --bg3: #2d2d30;
+        --line: #3c3c3c;
+        --fg: #e0e0e0;
+        --muted: #9aa0a6;
+        --accent: #4aa3ff;
+        --green: #4ec9b0;
+        --purple: #c586c0;
+        --warn: #f48771;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      header {
+        padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      header .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--warn);
+        flex-shrink: 0;
+      }
+      header.connected .dot {
+        background: var(--green);
+      }
+      header .title {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      header .sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-left: auto;
+        text-align: right;
+      }
+      main {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+      }
+      .view {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+      }
+      .view.active {
+        display: flex;
+      }
+      .scroll {
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 12px;
+      }
+      .msg {
+        padding: 4px 0;
+        font-size: 14px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .msg .src {
+        color: var(--accent);
+        font-weight: 600;
+        margin-right: 6px;
+      }
+      .msg.pmlink {
+        color: var(--purple);
+      }
+      .chtabs {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 6px 10px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--line);
+        flex-shrink: 0;
+        scrollbar-width: none;
+      }
+      .chtabs::-webkit-scrollbar {
+        display: none;
+      }
+      .chtab {
+        flex: 0 0 auto;
+        background: var(--bg3);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        border-radius: 14px;
+        padding: 5px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .chtab.active {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .chtab.unread::after {
+        content: '';
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--purple);
+        margin-left: 6px;
+        vertical-align: middle;
+      }
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px);
+        background: var(--bg2);
+        border-top: 1px solid var(--line);
+        flex-shrink: 0;
+      }
+      .composer input {
+        flex: 1;
+        background: var(--bg3);
+        border: 1px solid var(--line);
+        color: var(--fg);
+        border-radius: 8px;
+        padding: 11px 12px;
+        font-size: 15px;
+        outline: none;
+      }
+      .composer input:focus {
+        border-color: var(--accent);
+      }
+      .composer button {
+        background: var(--accent);
+        color: #08233f;
+        border: none;
+        border-radius: 8px;
+        padding: 0 16px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .composer button:disabled {
+        opacity: 0.4;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .row .name {
+        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .meta {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .row .badge {
+        background: var(--purple);
+        color: #1e1e1e;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 7px;
+      }
+      .row button {
+        background: var(--bg3);
+        border: 1px solid var(--line);
+        color: var(--fg);
+        border-radius: 7px;
+        padding: 7px 12px;
+        font-size: 13px;
+      }
+      nav {
+        display: flex;
+        background: var(--bg2);
+        border-top: 1px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+        flex-shrink: 0;
+      }
+      nav button {
+        flex: 1;
+        background: none;
+        border: none;
+        color: var(--muted);
+        padding: 10px 0 12px;
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      nav button.active {
+        color: var(--accent);
+      }
+      nav button .ic {
+        font-size: 19px;
+        line-height: 1;
+      }
+      nav button .nbadge {
+        position: absolute;
+        transform: translate(14px, -4px);
+        background: var(--purple);
+        color: #1e1e1e;
+        border-radius: 9px;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 5px;
+      }
+      .empty {
+        color: var(--muted);
+        text-align: center;
+        padding: 40px 20px;
+        font-size: 14px;
+      }
+      .gate {
+        padding: 40px 24px;
+        text-align: center;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .gate h2 {
+        color: var(--fg);
+      }
+      .back {
+        padding: 10px 12px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .back button {
+        background: none;
+        border: none;
+        color: var(--accent);
+        font-size: 15px;
+        padding: 4px 0;
+      }
+      .back .who {
+        font-weight: 600;
+      }
+      .pmline {
+        padding: 6px 0;
+        font-size: 14px;
+        line-height: 1.4;
+        word-break: break-word;
+      }
+      .pmline.out {
+        text-align: right;
+      }
+      .pmline .b {
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 12px;
+        max-width: 80%;
+      }
+      .pmline.in .b {
+        background: var(--bg3);
+      }
+      .pmline.out .b {
+        background: var(--accent);
+        color: #08233f;
+      }
+    </style>
+  </head>
+  <body>
+    <header id="hdr">
+      <span class="dot"></span><span class="title" id="apptitle">Graal RC</span
+      ><span class="sub" id="status">connecting…</span>
+    </header>
+    <main>
+      <section class="view active" id="view-chat">
+        <div class="chtabs" id="chat-tabs"></div>
+        <div class="scroll" id="chat-scroll"><div class="empty">No messages yet.</div></div>
+        <div class="composer" id="chat-composer">
+          <input
+            id="chat-input"
+            placeholder="Message RC chat…"
+            autocomplete="off"
+            enterkeyhint="send"
+          />
+          <button id="chat-send">Send</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-players">
+        <div class="scroll" id="players-scroll"><div class="empty">Loading players…</div></div>
+      </section>
+
+      <section class="view" id="view-pms">
+        <div class="scroll" id="pms-list"><div class="empty">No private messages.</div></div>
+        <div class="scroll" id="pms-thread" style="display: none"></div>
+        <div class="composer" id="pms-composer" style="display: none">
+          <input id="pm-input" placeholder="Reply…" autocomplete="off" enterkeyhint="send" />
+          <button id="pm-send">Send</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-gate">
+        <div class="gate">
+          <h2>Access token required</h2>
+          <p>
+            Open this page using the full link from the desktop app's
+            <b>Settings &rarr; Mobile</b> tab (it contains your access token), then add it to your
+            home screen.
+          </p>
+        </div>
+      </section>
+    </main>
+    <nav id="nav">
+      <button data-tab="chat" class="active"><span class="ic">&#128172;</span>Chat</button>
+      <button data-tab="players"><span class="ic">&#128100;</span>Players</button>
+      <button data-tab="pms">
+        <span class="ic">&#9993;</span
+        ><span style="position: relative"
+          ><span class="nbadge" id="pm-nav-badge" style="display: none">0</span></span
+        >PMs
+      </button>
+    </nav>
+    <script>
+      (function () {
+        'use strict';
+
+        var params = new URLSearchParams(location.search);
+        var urlToken = params.get('token');
+        if (urlToken) {
+          localStorage.setItem('gmtoken', urlToken);
+          history.replaceState(null, '', location.pathname);
+        }
+        var TOKEN = localStorage.getItem('gmtoken') || '';
+
+        // Dynamic manifest so the home-screen icon reopens with the token embedded.
+        try {
+          var mf = {
+            name: 'Graal RC',
+            short_name: 'Graal RC',
+            display: 'standalone',
+            background_color: '#1e1e1e',
+            theme_color: '#1e1e1e',
+            start_url: location.origin + '/?token=' + encodeURIComponent(TOKEN),
+            scope: '/',
+          };
+          var burl = URL.createObjectURL(
+            new Blob([JSON.stringify(mf)], { type: 'application/manifest+json' }),
+          );
+          var link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = burl;
+          document.head.appendChild(link);
+        } catch (e) {}
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        }
+
+        function el(id) {
+          return document.getElementById(id);
+        }
+
+        function api(path, opts) {
+          opts = opts || {};
+          var h = opts.headers || {};
+          h['Authorization'] = 'Bearer ' + TOKEN;
+          if (opts.body) h['Content-Type'] = 'application/json';
+          opts.headers = h;
+          return fetch(path, opts).then(function (r) {
+            if (r.status === 401) {
+              showGate();
+              throw new Error('unauthorized');
+            }
+            return r.json().then(
+              function (j) {
+                return { status: r.status, body: j };
+              },
+              function () {
+                return { status: r.status, body: {} };
+              },
+            );
+          });
+        }
+
+        function showGate() {
+          var nodes = document.querySelectorAll('.view');
+          for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove('active');
+          el('view-gate').classList.add('active');
+        }
+
+        // --- Tabs ---
+        var activeTab = 'chat';
+        function setTab(tab) {
+          activeTab = tab;
+          var views = document.querySelectorAll('.view');
+          for (var i = 0; i < views.length; i++) views[i].classList.remove('active');
+          el('view-' + tab).classList.add('active');
+          var btns = document.querySelectorAll('#nav button');
+          for (var j = 0; j < btns.length; j++)
+            btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
+          if (tab === 'players') loadPlayers();
+          if (tab === 'pms') {
+            closeThread();
+            renderPmList();
+            clearPmBadge();
+          }
+        }
+        var navBtns = document.querySelectorAll('#nav button');
+        for (var n = 0; n < navBtns.length; n++) {
+          navBtns[n].addEventListener('click', function () {
+            setTab(this.getAttribute('data-tab'));
+          });
+        }
+
+        if (!TOKEN) {
+          showGate();
+          return;
+        }
+
+        // --- Status ---
+        var lastAccent = '';
+        var lastTitle = '';
+        function pollStatus() {
+          api('/api/status')
+            .then(function (r) {
+              var s = r.body || {};
+              el('hdr').classList.toggle('connected', !!s.connected);
+              el('status').textContent = s.connected
+                ? (s.serverName || 'connected') + (s.ncConnected ? ' • NC' : '')
+                : 'disconnected';
+              // Match the desktop app's accent color and title.
+              if (s.accent && s.accent !== lastAccent) {
+                lastAccent = s.accent;
+                document.documentElement.style.setProperty('--accent', s.accent);
+              }
+              if (s.appTitle && s.appTitle !== lastTitle) {
+                lastTitle = s.appTitle;
+                el('apptitle').textContent = s.appTitle;
+                document.title = s.appTitle;
+              }
+            })
+            .catch(function () {});
+        }
+
+        // --- Chat ---
+        var chatLastId = 0;
+        var chatAtBottom = true;
+        var chatScroll = el('chat-scroll');
+        chatScroll.addEventListener('scroll', function () {
+          chatAtBottom =
+            chatScroll.scrollHeight - chatScroll.scrollTop - chatScroll.clientHeight < 40;
+          // Near the top: lazily backfill older history for the active channel.
+          if (chatScroll.scrollTop < 80) loadOlder(activeChannel);
+        });
+
+        // Per-channel state. Messages stay separated by channel; only the active
+        // channel renders into the scroll. 'RC Chat' is pinned and is the only
+        // sendable channel (others are view-only on mobile).
+        var channelMsgs = { 'RC Chat': [] };
+        var channelOrder = ['RC Chat'];
+        var channelUnread = {};
+        var chTabEls = {};
+        var activeChannel = 'RC Chat';
+        // Cap retained per channel, matching the backend's per-channel retention. The
+        // server can't return more than it holds, so backfill stays naturally bounded.
+        var MAX_PER_CHANNEL = 5000;
+        var INITIAL_CHAT_LIMIT = 100; // small upfront load; older pages stream in on scroll-up
+        var OLDER_PAGE = 100; // page size when scrolling up
+        var channelLoadingOlder = {}; // ch -> bool, guards concurrent backfills
+        var channelHasMore = {}; // ch -> bool, false once the server reports no older
+        var chatInitDone = false; // false until the initial per-channel snapshot loads
+        var snapshotLoading = false; // guards concurrent snapshot fetches
+
+        function renderChannelTabs() {
+          var bar = el('chat-tabs');
+          bar.innerHTML = '';
+          chTabEls = {};
+          for (var i = 0; i < channelOrder.length; i++) {
+            (function (ch) {
+              var b = document.createElement('button');
+              b.className =
+                'chtab' +
+                (ch === activeChannel ? ' active' : '') +
+                ((channelUnread[ch] || 0) > 0 && ch !== activeChannel ? ' unread' : '');
+              b.textContent = ch;
+              b.addEventListener('click', function () {
+                selectChannel(ch);
+              });
+              chTabEls[ch] = b;
+              bar.appendChild(b);
+            })(channelOrder[i]);
+          }
+        }
+
+        function updateTabBadges() {
+          for (var ch in chTabEls) {
+            chTabEls[ch].classList.toggle(
+              'unread',
+              (channelUnread[ch] || 0) > 0 && ch !== activeChannel,
+            );
+          }
+        }
+
+        function ensureChannel(ch) {
+          if (!channelMsgs[ch]) {
+            channelMsgs[ch] = [];
+            channelOrder.push(ch);
+            renderChannelTabs();
+          }
+        }
+
+        function selectChannel(ch) {
+          activeChannel = ch;
+          channelUnread[ch] = 0;
+          for (var k in chTabEls) {
+            chTabEls[k].classList.toggle('active', k === ch);
+          }
+          updateTabBadges();
+          renderActiveChannel();
+          var ro = ch !== 'RC Chat';
+          el('chat-input').disabled = ro;
+          el('chat-send').disabled = ro;
+          el('chat-input').placeholder = ro ? ch + ' — read only' : 'Message RC chat…';
+        }
+
+        function renderActiveChannel() {
+          chatScroll.innerHTML = '';
+          var msgs = channelMsgs[activeChannel] || [];
+          if (!msgs.length) {
+            chatScroll.innerHTML = '<div class="empty">No messages yet.</div>';
+            return;
+          }
+          for (var i = 0; i < msgs.length; i++) appendChat(msgs[i]);
+          chatScroll.scrollTop = chatScroll.scrollHeight;
+          chatAtBottom = true;
+        }
+
+        function buildChatEl(m) {
+          var div = document.createElement('div');
+          var isPmLink = m.message && m.message.indexOf('[PM_LINK|') === 0;
+          div.className = 'msg' + (isPmLink ? ' pmlink' : '');
+          if (isPmLink) {
+            // Token: [PM_LINK|account|nickname|playerId] has sent you a PM
+            var pm = m.message.match(/^\[PM_LINK\|([^|]*)\|([^|]*)\|([^\]]*)\]\s*(.*)$/);
+            if (pm) {
+              var pmAcc = pm[1],
+                pmNick = pm[2],
+                pmId = parseInt(pm[3], 10);
+              div.textContent = '✉ ' + (pmNick || pmAcc) + ' ' + (pm[4] || 'sent you a PM');
+              div.style.cursor = 'pointer';
+              (function (a, n, id) {
+                div.addEventListener('click', function () {
+                  setTab('pms');
+                  openThread(a, n || a, id);
+                });
+              })(pmAcc, pmNick, pmId);
+            } else {
+              div.textContent = '✉ ' + m.message;
+            }
+          } else {
+            var src = document.createElement('span');
+            src.className = 'src';
+            src.textContent = m.source || 'RC';
+            div.appendChild(src);
+            div.appendChild(document.createTextNode(m.message == null ? '' : m.message));
+          }
+          return div;
+        }
+
+        function appendChat(m) {
+          chatScroll.appendChild(buildChatEl(m));
+        }
+
+        function prependChats(msgs) {
+          var frag = document.createDocumentFragment();
+          for (var i = 0; i < msgs.length; i++) frag.appendChild(buildChatEl(msgs[i]));
+          if (chatScroll.firstChild) chatScroll.insertBefore(frag, chatScroll.firstChild);
+          else chatScroll.appendChild(frag);
+        }
+
+        // The latest page of every channel is loaded together, so a quiet channel still gets its tab and
+        // history. Live polling (sinceId) and scroll-up (beforeId) take over per channel afterwards.
+        function loadChatSnapshot() {
+          if (snapshotLoading) return;
+          snapshotLoading = true;
+          api('/api/chat/snapshot?limit=' + INITIAL_CHAT_LIMIT)
+            .then(function (r) {
+              var data = r.body || {};
+              var chans = data.channels && data.channels.length ? data.channels : ['RC Chat'];
+              var hist = data.history || {};
+              channelOrder = [];
+              var nextMsgs = {};
+              for (var i = 0; i < chans.length; i++) {
+                var ch = chans[i];
+                if (channelOrder.indexOf(ch) === -1) channelOrder.push(ch);
+                var h = hist[ch] || {};
+                var msgs = (h.messages || []).slice();
+                if (msgs.length > MAX_PER_CHANNEL) msgs = msgs.slice(-MAX_PER_CHANNEL);
+                nextMsgs[ch] = msgs;
+                channelHasMore[ch] = !!h.hasMore;
+              }
+              // RC Chat is always present and selectable, even with no history yet.
+              if (channelOrder.indexOf('RC Chat') === -1) channelOrder.unshift('RC Chat');
+              if (!nextMsgs['RC Chat']) nextMsgs['RC Chat'] = [];
+              channelMsgs = nextMsgs;
+              if (channelOrder.indexOf(activeChannel) === -1) activeChannel = 'RC Chat';
+              // lastId is the global max; live polling (sinceId) returns only newer rows,
+              // so nothing already in the per-channel windows is re-fetched.
+              if (typeof data.lastId === 'number') chatLastId = data.lastId;
+              chatInitDone = true;
+              snapshotLoading = false;
+              renderChannelTabs();
+              selectChannel(activeChannel);
+            })
+            .catch(function () {
+              snapshotLoading = false;
+            });
+        }
+
+        function pollChat() {
+          if (!chatInitDone) {
+            loadChatSnapshot();
+            return;
+          }
+          var url = '/api/chat?sinceId=' + chatLastId;
+          api(url)
+            .then(function (r) {
+              var data = r.body || {};
+              var msgs = data.messages || [];
+              for (var i = 0; i < msgs.length; i++) {
+                var m = msgs[i];
+                var ch = m.channel || 'RC Chat';
+                ensureChannel(ch);
+                var arr = channelMsgs[ch];
+                arr.push(m);
+                if (arr.length > MAX_PER_CHANNEL) arr.splice(0, arr.length - MAX_PER_CHANNEL);
+                if (ch === activeChannel) {
+                  var firstEl = chatScroll.querySelector('.empty');
+                  if (firstEl) firstEl.remove();
+                  appendChat(m);
+                } else {
+                  channelUnread[ch] = (channelUnread[ch] || 0) + 1;
+                }
+              }
+              if (msgs.length) {
+                updateTabBadges();
+                if (chatAtBottom) chatScroll.scrollTop = chatScroll.scrollHeight;
+              }
+              if (typeof data.lastId === 'number') chatLastId = data.lastId;
+            })
+            .catch(function () {});
+        }
+
+        // Backfill older messages for a channel when the user scrolls toward the top.
+        // Uses the oldest loaded message's id as a cursor; preserves scroll position so
+        // the message under the user's finger stays put after older rows are prepended.
+        function loadOlder(ch) {
+          if (channelLoadingOlder[ch] || channelHasMore[ch] === false) return;
+          var arr = channelMsgs[ch];
+          if (!arr || !arr.length) return; // nothing loaded yet; pollChat handles the first page
+          var oldestId = arr[0].id;
+          if (oldestId == null) return; // message lacks an id — can't paginate
+          channelLoadingOlder[ch] = true;
+          var url =
+            '/api/chat?channel=' +
+            encodeURIComponent(ch) +
+            '&beforeId=' +
+            oldestId +
+            '&limit=' +
+            OLDER_PAGE;
+          api(url)
+            .then(function (r) {
+              var data = r.body || {};
+              var msgs = data.messages || [];
+              channelHasMore[ch] = !!data.hasMore;
+              if (msgs.length) {
+                channelMsgs[ch] = msgs.concat(arr);
+                if (ch === activeChannel) {
+                  var prevHeight = chatScroll.scrollHeight;
+                  var prevTop = chatScroll.scrollTop;
+                  prependChats(msgs);
+                  chatScroll.scrollTop = prevTop + (chatScroll.scrollHeight - prevHeight);
+                }
+              }
+              channelLoadingOlder[ch] = false;
+            })
+            .catch(function () {
+              channelLoadingOlder[ch] = false;
+            });
+        }
+
+        function sendChat() {
+          if (activeChannel !== 'RC Chat') return; // other channels are view-only on mobile
+          var input = el('chat-input');
+          var text = input.value.trim();
+          if (!text) return;
+          input.value = '';
+          api('/api/chat/send', { method: 'POST', body: JSON.stringify({ message: text }) })
+            .then(function () {
+              pollChat();
+            })
+            .catch(function () {
+              input.value = text;
+            });
+        }
+        el('chat-send').addEventListener('click', sendChat);
+        el('chat-input').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') sendChat();
+        });
+
+        // --- Players ---
+        function loadPlayers() {
+          api('/api/players')
+            .then(function (r) {
+              var box = el('players-scroll');
+              box.innerHTML = '';
+              var players = (r.body && r.body.players) || [];
+              if (!players.length) {
+                box.innerHTML = '<div class="empty">No players online.</div>';
+                return;
+              }
+              players.sort(function (a, b) {
+                return (a.nickname || a.account).localeCompare(b.nickname || b.account);
+              });
+              for (var i = 0; i < players.length; i++) {
+                (function (p) {
+                  var row = document.createElement('div');
+                  row.className = 'row';
+                  var grow = document.createElement('div');
+                  grow.className = 'grow';
+                  var name = document.createElement('div');
+                  name.className = 'name';
+                  name.textContent = p.nickname || p.account;
+                  var meta = document.createElement('div');
+                  meta.className = 'meta';
+                  meta.textContent = p.account + (p.level ? ' • ' + p.level : '');
+                  grow.appendChild(name);
+                  grow.appendChild(meta);
+                  var btn = document.createElement('button');
+                  btn.textContent = 'PM';
+                  btn.addEventListener('click', function () {
+                    // Switch tab first; setTab('pms') resets to the list, so open the
+                    // thread AFTER so its view state isn't immediately undone.
+                    setTab('pms');
+                    openThread(p.account, p.nickname || p.account, p.id);
+                  });
+                  row.appendChild(grow);
+                  row.appendChild(btn);
+                  box.appendChild(row);
+                })(players[i]);
+              }
+            })
+            .catch(function () {});
+        }
+
+        // --- PMs ---
+        var pmLastId = 0;
+        var convos = {}; // account -> { nickname, playerId, messages:[], unread:int }
+        var openAccount = null;
+        var unreadTotal = 0;
+        // Per-account highest read id, authoritative copy from the server. On reopen
+        // the client rebuilds convos from full history and counts a PM as unread only
+        // if its id is past the read mark — so already-handled threads don't re-notify.
+        var readMarks = {};
+
+        function pollPms() {
+          var url = pmLastId ? '/api/pms?sinceId=' + pmLastId : '/api/pms';
+          api(url)
+            .then(function (r) {
+              var data = r.body || {};
+              if (data.readMarks) readMarks = data.readMarks;
+              var msgs = data.messages || [];
+              var openGotNew = false;
+              for (var i = 0; i < msgs.length; i++) {
+                var m = msgs[i];
+                var c = convos[m.account];
+                if (!c) {
+                  c = convos[m.account] = {
+                    nickname: m.nickname,
+                    playerId: m.playerId,
+                    messages: [],
+                    unread: 0,
+                  };
+                }
+                c.nickname = m.nickname || c.nickname;
+                if (m.playerId) c.playerId = m.playerId;
+                c.messages.push(m);
+                if (m.direction === 'in' && m.account === openAccount) {
+                  openGotNew = true; // thread is open: stays read, advance mark below
+                } else if (m.direction === 'in' && m.id > (readMarks[m.account] || 0)) {
+                  c.unread++;
+                  unreadTotal++;
+                }
+              }
+              if (typeof data.lastId === 'number') pmLastId = data.lastId;
+              if (openGotNew) markPmRead(openAccount); // keep the server mark past messages read in-thread
+              if (msgs.length) {
+                updatePmBadge();
+                if (openAccount && convos[openAccount]) renderThread();
+                else if (activeTab === 'pms') renderPmList();
+              }
+            })
+            .catch(function () {});
+        }
+
+        function updatePmBadge() {
+          var b = el('pm-nav-badge');
+          if (unreadTotal > 0) {
+            b.style.display = '';
+            b.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal);
+          } else b.style.display = 'none';
+        }
+        function clearPmBadge() {
+          /* cleared per-convo on open */
+        }
+
+        function renderPmList() {
+          var box = el('pms-list');
+          el('pms-thread').style.display = 'none';
+          el('pms-composer').style.display = 'none';
+          box.style.display = '';
+          box.innerHTML = '';
+          // Skip compose-only convos (opened from the player list but no message yet) —
+          // they have an empty messages array and would otherwise crash the preview below.
+          var accounts = Object.keys(convos).filter(function (a) {
+            return convos[a].messages.length > 0;
+          });
+          if (!accounts.length) {
+            box.innerHTML = '<div class="empty">No private messages.</div>';
+            return;
+          }
+          accounts.sort(function (a, b) {
+            var ma = convos[a].messages,
+              mb = convos[b].messages;
+            return (mb[mb.length - 1].timestamp || 0) - (ma[ma.length - 1].timestamp || 0);
+          });
+          for (var i = 0; i < accounts.length; i++) {
+            (function (acc) {
+              var c = convos[acc];
+              var last = c.messages[c.messages.length - 1];
+              var row = document.createElement('div');
+              row.className = 'row';
+              var grow = document.createElement('div');
+              grow.className = 'grow';
+              var name = document.createElement('div');
+              name.className = 'name';
+              name.textContent = c.nickname || acc;
+              var meta = document.createElement('div');
+              meta.className = 'meta';
+              meta.textContent = (last.direction === 'out' ? 'You: ' : '') + last.message;
+              grow.appendChild(name);
+              grow.appendChild(meta);
+              row.appendChild(grow);
+              if (c.unread > 0) {
+                var badge = document.createElement('span');
+                badge.className = 'badge';
+                badge.textContent = String(c.unread);
+                row.appendChild(badge);
+              }
+              row.addEventListener('click', function () {
+                openThread(acc, c.nickname, c.playerId);
+              });
+              box.appendChild(row);
+            })(accounts[i]);
+          }
+        }
+
+        function markPmRead(account) {
+          readMarks[account] = pmLastId; // optimistic; server sets the same on receipt
+          api('/api/pms/read', {
+            method: 'POST',
+            body: JSON.stringify({ account: account }),
+          }).catch(function () {});
+        }
+
+        function openThread(account, nickname, playerId) {
+          openAccount = account;
+          var c = convos[account];
+          if (!c)
+            c = convos[account] = {
+              nickname: nickname,
+              playerId: playerId,
+              messages: [],
+              unread: 0,
+            };
+          if (playerId) c.playerId = playerId;
+          if (c.unread) {
+            unreadTotal -= c.unread;
+            c.unread = 0;
+            updatePmBadge();
+          }
+          // Tell the desktop app this conversation was read, so it clears its badge too.
+          markPmRead(account);
+          el('pms-list').style.display = 'none';
+          var thread = el('pms-thread');
+          thread.style.display = '';
+          el('pms-composer').style.display = 'flex';
+          renderThread();
+        }
+
+        function closeThread() {
+          openAccount = null;
+          el('pms-composer').style.display = 'none';
+          el('pms-thread').style.display = 'none';
+          el('pms-list').style.display = '';
+        }
+
+        function renderThread() {
+          var c = convos[openAccount];
+          if (!c) return;
+          var thread = el('pms-thread');
+          thread.innerHTML = '';
+          var bar = document.createElement('div');
+          bar.className = 'back';
+          var bb = document.createElement('button');
+          bb.textContent = '‹ Back';
+          bb.addEventListener('click', function () {
+            closeThread();
+            renderPmList();
+          });
+          var who = document.createElement('span');
+          who.className = 'who';
+          who.textContent = c.nickname || openAccount;
+          bar.appendChild(bb);
+          bar.appendChild(who);
+          thread.appendChild(bar);
+          for (var i = 0; i < c.messages.length; i++) {
+            var m = c.messages[i];
+            var line = document.createElement('div');
+            line.className = 'pmline ' + (m.direction === 'out' ? 'out' : 'in');
+            var b = document.createElement('span');
+            b.className = 'b';
+            b.textContent = m.message;
+            line.appendChild(b);
+            thread.appendChild(line);
+          }
+          thread.scrollTop = thread.scrollHeight;
+        }
+
+        function sendPm() {
+          var c = convos[openAccount];
+          if (!c || !c.playerId) return;
+          var input = el('pm-input');
+          var text = input.value.trim();
+          if (!text) return;
+          input.value = '';
+          api('/api/pm/send', {
+            method: 'POST',
+            body: JSON.stringify({ playerId: c.playerId, message: text }),
+          })
+            .then(function () {
+              pollPms();
+            })
+            .catch(function () {
+              input.value = text;
+            });
+        }
+        el('pm-send').addEventListener('click', sendPm);
+        el('pm-input').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') sendPm();
+        });
+
+        // --- Polling loops (paused while hidden) ---
+        function tick() {
+          if (document.hidden) return;
+          pollStatus();
+          pollChat();
+          pollPms();
+        }
+        renderChannelTabs();
+        pollStatus();
+        pollChat();
+        pollPms();
+        setInterval(tick, 2000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) tick();
+        });
+      })();
+    </script>
+  </body>
+</html>

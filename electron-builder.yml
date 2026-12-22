@@ -1,0 +1,100 @@
+appId: io.github.graal-rc
+productName: Graal RC
+copyright: Copyright (C) 2025-2026 Graal RC contributors
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - '!**/*.map'
+  - '!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}'
+  - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+  - '!**/node_modules/*.d.ts'
+  - '!**/node_modules/.bin'
+
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+  - from: build/mcp-server/
+    to: mcp-server/
+    filter:
+      - '**/*'
+
+# Native modules cannot be loaded from inside the asar archive.
+asarUnpack:
+  - '**/node_modules/@parcel/watcher/**'
+  - '**/node_modules/@parcel/watcher-*/**'
+
+# No spaces: GitHub replaces them in asset names, and the update manifests would then point at
+# files that do not exist.
+artifactName: graal-rc-${version}-${os}-${arch}.${ext}
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  shortcutName: Graal RC
+
+mac:
+  # Each architecture is built on its own runner: @parcel/watcher installs only the native binary
+  # of the machine that ran `npm ci`.
+  target:
+    - dmg
+    - zip
+  icon: build/icon-1024.png
+  category: public.app-category.developer-tools
+  darkModeSupport: true
+  # Signing and notarization run only when the credentials in docs/releasing.md are present.
+  # Notarization requires the hardened runtime, and the entitlements grant what Electron needs
+  # under it.
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Keep this `true`, not `{ teamId: ... }`: a team id counts as password credentials, which
+  # @electron/notarize refuses next to an App Store Connect API key.
+  notarize: true
+
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+    - target: rpm
+      arch: [x64]
+  icon: build/icons
+  category: Development
+  maintainer: Graal RC contributors
+  synopsis: Remote-control client for Graal Online servers
+  desktop:
+    entry:
+      Name: Graal RC
+      Comment: Remote-control client for Graal Online servers
+      Categories: Development;IDE;
+      StartupWMClass: graal-rc
+
+# Owner and repository come from `repository` in package.json. Installed apps look for updates in
+# that repository's GitHub releases.
+publish:
+  provider: github
+  releaseType: draft

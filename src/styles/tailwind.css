@@ -1,0 +1,218 @@
+@import 'tailwindcss';
+@config "../../tailwind.config.js";
+
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-inset: #f3f4f6;
+  --console-bg: #111111;
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e5e7eb;
+  --border-input: #d1d5db;
+  --hover: #f3f4f6;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+  --info: #2563eb;
+  --sidebar-bg: var(--surface);
+  --scrollbar-thumb: #4b5563;
+  --panel-radius: 0.5rem;
+}
+
+.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-inset: #334155;
+  --console-bg: #111111;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --border: #334155;
+  --border-input: #475569;
+  --hover: #334155;
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #60a5fa;
+  --sidebar-bg: var(--surface);
+  --scrollbar-thumb: #4b5563;
+  --panel-radius: 0.5rem;
+}
+
+body {
+  font-family: var(--ui-font, 'Inter', system-ui, sans-serif);
+  color: var(--text-primary);
+}
+
+/*
+ * Colour transitions run only while Layout holds `.theme-transitioning` on <html>
+ * (during a theme toggle), so they never fight component-level transitions.
+ */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    fill 200ms ease-out,
+    stroke 200ms ease-out !important;
+}
+
+/* Monaco repaints its own theme and flickers if transitioned. */
+html.theme-transitioning .monaco-editor,
+html.theme-transitioning .monaco-editor * {
+  transition: none !important;
+}
+
+/* Light and dark artwork are stacked; the active theme's layer is the visible one. */
+.canvas-bg {
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 200ms ease-out;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.canvas-bg.canvas-light {
+  background-image: url('/rc-bg-1-light.webp');
+  opacity: 1;
+}
+.canvas-bg.canvas-dark {
+  background-image: url('/rc-bg-1-dark.webp');
+  opacity: 0;
+}
+.dark .canvas-bg.canvas-light {
+  opacity: 0;
+}
+.dark .canvas-bg.canvas-dark {
+  opacity: 1;
+}
+
+.banner-image {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 200ms ease-out;
+}
+
+.banner-image.banner-light {
+  background-image: url('/rc-banner-1-light.webp');
+  opacity: 1;
+}
+.banner-image.banner-dark {
+  background-image: url('/rc-banner-1-dark.webp');
+  opacity: 0;
+}
+.dark .banner-image.banner-light {
+  opacity: 0;
+}
+.dark .banner-image.banner-dark {
+  opacity: 1;
+}
+
+/* The full-window canvas replaces the per-panel banners. */
+.use-canvas-bg .banner-image {
+  opacity: 0 !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #4b5563);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent, #22c55e);
+}
+
+.scanline-text {
+  background: linear-gradient(to bottom, var(--accent, #22c55e), #14532d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0px 0px 8px rgba(34, 197, 94, 0.4);
+}
+
+.console-line:hover {
+  background-color: rgba(34, 197, 94, 0.05);
+}
+
+/* Scrollable with no visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Narrower scrollbar for lists and dialogs. */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #475569);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--accent, #22c55e);
+}
+
+@keyframes slide-in-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-up {
+  animation: slide-in-up 0.3s ease-out forwards;
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+.animate-fade-out {
+  animation: fade-out 0.3s ease-in forwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out forwards;
+}

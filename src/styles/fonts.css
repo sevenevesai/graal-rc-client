@@ -1,0 +1,36 @@
+/* Fonts ship with the app, so it works offline and contacts no font service. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/orbitron/400.css';
+@import '@fontsource/orbitron/700.css';
+@import '@fontsource/orbitron/900.css';
+@import '@fontsource/roboto-mono/400.css';
+@import '@fontsource/roboto-mono/500.css';
+@import '@fontsource/roboto-mono/700.css';
+
+/* Own rule instead of the package's: `block` hides icon names until the font is there. */
+@font-face {
+  font-family: 'Material Icons Round';
+  font-display: block;
+  src: url('@fontsource/material-icons-round/files/material-icons-round-latin-400-normal.woff2')
+    format('woff2');
+}
+
+/* An icon is written as text, such as `save`, which the font replaces with one glyph. */
+.material-icons-round {
+  display: inline-block;
+  direction: ltr;
+  font-family: 'Material Icons Round';
+  font-size: 24px;
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,108 @@
+name: Release
+
+# Builds installers for a version tag and collects them in a draft GitHub release.
+# docs/releasing.md covers the steps around it and the optional signing secrets.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest, args: --win }
+          - { name: linux, os: ubuntu-latest, args: --linux }
+          # One runner per architecture: @parcel/watcher installs only the native binary of the
+          # machine that runs `npm ci`, and the other architecture would fail at launch.
+          - { name: macos-arm64, os: macos-15, args: --mac --arm64 }
+          - { name: macos-x64, os: macos-15-intel, args: --mac --x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check that the tag, version and repository agree
+        run: node scripts/check-release.mjs "${{ github.ref_name }}" "${{ github.repository }}"
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libarchive-tools
+
+      - run: npm ci
+
+      # Spotlight holds the mounted image open and makes hdiutil fail with "Resource busy".
+      - name: Stop Spotlight indexing
+        if: runner.os == 'macOS'
+        run: sudo mdutil -a -i off || true
+
+      - name: Prepare the notarization key
+        if: runner.os == 'macOS' && env.APPLE_API_KEY_B64 != ''
+        env:
+          APPLE_API_KEY_B64: ${{ secrets.APPLE_API_KEY_B64 }}
+        run: |
+          echo "$APPLE_API_KEY_B64" | openssl base64 -d -A > "$RUNNER_TEMP/authkey.p8"
+          echo "APPLE_API_KEY=$RUNNER_TEMP/authkey.p8" >> "$GITHUB_ENV"
+
+      - name: Build installers
+        run: npm run package -- ${{ matrix.args }}
+        env:
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.CSC_KEY_PASSWORD || '' }}
+          APPLE_API_KEY_ID: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && secrets.APPLE_API_ISSUER || '' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.deb
+            release/*.rpm
+            release/*.blockmap
+            release/latest*.yml
+          if-no-files-found: error
+          retention-days: 3
+
+  draft-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      # Each macOS runner writes a latest-mac.yml that lists only its own architecture.
+      - name: Merge the macOS update manifests
+        run: |
+          node scripts/merge-mac-yml.mjs \
+            artifacts/macos-arm64/latest-mac.yml artifacts/macos-x64/latest-mac.yml latest-mac.yml
+          rm artifacts/macos-*/latest-mac.yml
+          mv latest-mac.yml artifacts/
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          find artifacts -type f -print0 |
+            xargs -0 gh release create "${{ github.ref_name }}" --draft --generate-notes
