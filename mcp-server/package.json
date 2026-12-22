@@ -15,7 +15,7 @@
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "devDependencies": {
-    "@yao-pkg/pkg": "^5.11.0"
+    "@yao-pkg/pkg": "^6.26.3"
   },
   "pkg": {
     "targets": [
