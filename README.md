@@ -4,23 +4,28 @@
 
 # Graal RC
 
-**Run a Graal Online server from one window: scripts, files, players, settings and staff chat.**
+**Manage a Graal Online server from one window: scripts, files, players, settings and staff chat.**
 
 An unofficial desktop remote-control client for Windows, macOS and Linux.
+
+[![CI](https://github.com/sevenevesai/graal-rc-client/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sevenevesai/graal-rc-client/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/sevenevesai/graal-rc-client)](LICENSE)
 
 [Features](#features) ·
 [Install](#install) ·
 [Quick start](#quick-start) ·
 [For AI agents](#for-ai-agents) ·
-[Documentation](#documentation)
+[Documentation](#documentation) ·
+[Report a bug](https://github.com/sevenevesai/graal-rc-client/issues/new/choose)
+
+<img src="docs/images/script-editor.webp" alt="An NPC script open in the script editor, with the list of tools beside it" width="860">
 
 </div>
 
 ---
 
-Looking after a Graal server means working in several places at once: a script editor, a file
-browser, player accounts, server flags and the staff chat, all against a live server where a saved
-mistake takes effect at once.
+Looking after a Graal server means juggling a script editor, a file browser, player accounts, server
+flags and the staff chat, all against a live server where a saved mistake takes effect immediately.
 
 Graal RC puts them in one tabbed window. It checks for conflicting edits when you save a script,
 keeps snapshots of server settings and player properties as you read and change them, and can
@@ -47,6 +52,10 @@ that server, not by the app.
   previews.
 - **Settings.** Edit server options, server flags and the folder configuration as text.
 
+| Staff chat                                                                                      | File browser                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| <img src="docs/images/staff-chat.webp" alt="Staff chat with clickable level names" width="420"> | <img src="docs/images/file-browser.webp" alt="Server folders and the levels in one" width="420"> |
+
 ### Safety nets and automation
 
 - **Snapshots.** The app stores a copy of server options, flags, folder configuration and player
@@ -61,14 +70,14 @@ that server, not by the app.
 
 ## Install
 
-There are no published builds yet. [Build from source](#build-from-source) takes a few minutes and
-produces a normal installer for your system. Release builds will use these names:
+There are no downloads yet. [Build from source](#build-from-source): one command makes the installer
+for your system.
 
-| Platform                      | File                                                         | First launch                                                                                |
-| ----------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| Windows 10 or newer, x64      | `graal-rc-<version>-win-x64.exe`                             | Unsigned: choose **More info → Run anyway** in SmartScreen                                  |
-| macOS, Apple silicon or Intel | `graal-rc-<version>-mac-<arch>.dmg`                          | Unless notarized: open it once, then **System Settings → Privacy & Security → Open Anyway** |
-| Linux, x64                    | `graal-rc-<version>-linux-<arch>.AppImage`, `.deb` or `.rpm` | AppImage: `chmod +x` it first                                                               |
+| Platform                                  | File                                                         | Opening a downloaded copy                                                                   |
+| ----------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Windows 10 or newer, x64                  | `graal-rc-<version>-win-x64.exe`                             | Unsigned: choose **More info → Run anyway** in SmartScreen                                  |
+| macOS 13 or newer, Apple silicon or Intel | `graal-rc-<version>-mac-<arch>.dmg`                          | Unless notarized: open it once, then **System Settings → Privacy & Security → Open Anyway** |
+| Linux, x64                                | `graal-rc-<version>-linux-<arch>.AppImage`, `.deb` or `.rpm` | AppImage: `chmod +x` it first                                                               |
 
 ## Quick start
 
@@ -140,8 +149,10 @@ cd graal-rc-client
 npm ci
 npm run dev              # run with hot reload
 npm run check            # types, lint, formatting and tests
-npm run package          # installer for this system, in release/
+npm run package          # installer for this system, written to release/
 ```
+
+On Linux, packaging also needs `rpm` and `libarchive-tools` from your package manager.
 
 Settings, logs (`graal-rc.log`), snapshots and captures are stored in the app data folder:
 `%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `~/.config` on Linux.
