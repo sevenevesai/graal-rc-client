@@ -84,7 +84,7 @@ for your system.
 1. Start the app and log in with your Graal account.
 2. Pick a server from the list. Chat opens as soon as the connection is ready.
 3. The **NPCs**, **Classes** and **Weapons** buttons appear in the sidebar once the script server
-   accepts your account. Open one and click a script.
+   accepts your account. Open one and double-click a script.
 4. Edit it and press `Ctrl+S` (`Cmd+S` on macOS).
 
 > [!IMPORTANT]
@@ -102,13 +102,13 @@ cd mcp-server && npm install
 node index.js      # MCP over stdio; the app must be running and logged in
 ```
 
-| Tool                                              | Does                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------- |
-| `rc_status`                                       | Reports the connected server and account                    |
-| `rc_get_chat`, `rc_send_chat`, `rc_send_and_poll` | Reads chat, sends a message, or sends and waits for replies |
-| `rc_list_logs`, `rc_search_logs`, `rc_read_log`   | Lists, searches and reads server logs                       |
-| `rc_npc_list`, `rc_npc_create`                    | Lists NPCs, creates one                                     |
-| `rc_perf`                                         | Records and reports the app's own performance               |
+| Tool                                              | Does                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------- |
+| `rc_status`                                       | Reports the connected server and whether scripting is available |
+| `rc_get_chat`, `rc_send_chat`, `rc_send_and_poll` | Reads chat, sends a message, or sends and waits for replies     |
+| `rc_list_logs`, `rc_search_logs`, `rc_read_log`   | Lists, searches and reads server logs                           |
+| `rc_npc_list`, `rc_npc_create`                    | Lists NPCs, creates one                                         |
+| `rc_perf`                                         | Records and reports the app's own performance                   |
 
 Messages are sent as the logged-in account and are visible to other staff. Script files are not
 available through MCP; turn on Server sync and let the agent edit the workspace folder.
