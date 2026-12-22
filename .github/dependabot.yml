@@ -7,7 +7,8 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # Major versions need code changes and are done by hand. Security updates still arrive.
+    # Major versions need code changes and are done by hand. Does not affect security updates, which
+    # need Dependabot alerts to be on in the repository settings.
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
